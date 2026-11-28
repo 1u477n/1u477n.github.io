@@ -513,6 +513,17 @@
     .prose li { 
       margin-bottom: 8px; 
     }
+    
+    .prose a {
+      color: var(--a1);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    
+    .prose a:hover {
+      opacity: 0.8;
+      text-decoration: underline;
+    }
 
     /* Video & Image Styling */
     .video-wrapper {
@@ -785,7 +796,7 @@
           <span class="grad-text">The Hybrid Knowledge Engine: Unifying MeMo & RAG for Multi-Agent Systems</span>
         </h1>
         <p class="lead">
-          Retrieval-Augmented Generation (RAG) is the enterprise standard, but stuffing context windows with raw documents fundamentally degrades reasoning. Discover how ScaleMind’s hybrid architecture resolves the tension between exact citations and cross-document synthesis for on-premise R&D.
+          Retrieval-Augmented Generation (RAG) is the enterprise standard, but stuffing context windows with raw documents fundamentally degrades reasoning. Discover how ScaleMind’s hybrid architecture resolves the tension between exact citations and cross-document synthesis for on-premise AI deployments.
         </p>
 
         <div class="meta-row" aria-label="Post metadata">
@@ -822,15 +833,15 @@
               A familiar pattern is emerging in enterprise AI implementations. An organization successfully deploys a Retrieval-Augmented Generation (RAG) pipeline to query its internal documents, only to discover that while the system excels at pulling specific quotes, it completely fails at connecting concepts across multiple sources.
             </p>
             <p>
-              As organizations push beyond basic chatbots into autonomous multi-agent systems, the limitations of pure RAG become critical bottlenecks. <span class="ai-signal">For complex preclinical workflows and regulatory compliance, relying exclusively on vector similarity search creates an insurmountable ceiling on reasoning capabilities.</span>
+              As organizations push beyond basic chatbots into autonomous multi-agent systems, the limitations of pure RAG become critical bottlenecks. <span class="ai-signal">For complex workflows and regulatory compliance, relying exclusively on vector similarity search creates an insurmountable ceiling on reasoning capabilities.</span>
             </p>
 
             <h2 id="context-exhaustion">1. The Context Exhaustion Problem in RAG</h2>
             <p>
-              RAG relies entirely on semantic search to pull verbatim text chunks into an Executive model's context window. This works perfectly for what we call "Fast Data"—highly volatile, operational information like today's Benchling ELN entries or active instrument readouts where exact, line-level citations are required.
+              RAG relies entirely on semantic search to pull verbatim text chunks into an Executive model's context window. This works perfectly for what we call "Fast Data"—highly volatile, operational information like today's system logs or active database entries where exact, line-level citations are required.
             </p>
             <p>
-              However, it breaks down completely when asked to synthesize patterns. If a scientific agent needs to understand why a specific compound family is failing by analyzing 50 different historical assay SOPs, a standard RAG pipeline will retrieve the top 200 chunks based on vector similarity and dump them into the prompt. 
+              However, it breaks down completely when asked to synthesize patterns. If an agent needs to understand a complex historical trend by analyzing 50 different standard operating procedures, a standard RAG pipeline will retrieve the top 200 chunks based on vector similarity and dump them into the prompt. 
             </p>
             <p>
               The LLM is forced to filter massive distractor noise at inference time. This leads to the well-documented "lost in the middle" phenomenon: dropped facts, degraded logic, and high latency as the context window is choked with irrelevant text.
@@ -838,14 +849,14 @@
 
             <h2 id="parametric-memory">2. Parametric MeMo for Deep Synthesis</h2>
             <p>
-              The alternative to retrieving raw text is encoding knowledge directly into the weights of a neural network. The <strong>Memory as a Model (MeMo)</strong> framework solves RAG's context problem by training a dedicated, compact Memory model (e.g., via QLoRA) on synthesized reflection QA pairs generated from your domain corpus.
+              The alternative to retrieving raw text is encoding knowledge directly into the weights of a neural network. The <strong><a href="https://arxiv.org/abs/2605.15156" target="_blank">Memory as a Model (MeMo)</a></strong> framework solves RAG's context problem by training a dedicated, compact Memory model (e.g., via QLoRA) on synthesized reflection QA pairs generated from your domain corpus.
             </p>
             <p>
               In this setup, a frozen Executive model runs a multi-stage query protocol (Grounding → Entity Narrowing → Answer Synthesis) against the Memory model. The Executive model never sees noisy raw documents; it only receives clean, parametrically synthesized answers.
             </p>
             <ul>
               <li><strong>The Upside:</strong> Incredible resilience to distractor documents and superior cross-document synthesis. It keeps context windows tight, which is vital for long-running agent loops.</li>
-              <li><strong>The Downside:</strong> It cannot handle live data. You cannot run a fine-tuning job every time a scientist updates a record. Furthermore, because it stores knowledge statistically, it can confidently hallucinate exact document IDs or verbatim quotes.</li>
+              <li><strong>The Downside:</strong> It cannot handle live data. You cannot run a fine-tuning job every time a user updates a record. Furthermore, because it stores knowledge statistically, it can confidently hallucinate exact document IDs or verbatim quotes.</li>
             </ul>
 
             <h2 id="scalemind-hybrid">3. The ScaleMind Solution: The Hybrid Knowledge Engine</h2>
@@ -863,7 +874,7 @@
             </p>
             <ul>
               <li><strong>Route A (Real-Time RAG):</strong> Exact, volatile data queries are routed through traditional chunking and embedding to a Vector Database, returning Top-K context chunks to the Executive Orchestrator.</li>
-              <li><strong>Route B (Parametric MeMo):</strong> Complex synthesis tasks over static and slowly evolving data (like historical assets and compliance frameworks) are routed to a vLLM Multi-LoRA Engine running a dynamic 3-stage loop.</li>
+              <li><strong>Route B (Parametric MeMo):</strong> Complex synthesis tasks over static and slowly evolving data (like historical assets and compliance frameworks) are routed to a  Multi-LoRA Engine running a dynamic 3-stage loop.</li>
             </ul>
 
             <h2 id="on-premise-execution">4. Role Isolation & On-Premise Execution</h2>
@@ -871,10 +882,10 @@
               This hybrid approach is uniquely suited for secure, air-gapped enterprise environments. By decoupling the reasoning engine from the memory stores, IT leaders can scale their hardware efficiently.
             </p>
             <p>
-              The architecture leverages a vLLM Multi-LoRA Engine to host role-isolated memory models—such as <code>mem_discovery</code>, <code>mem_assays</code>, and <code>mem_compliance</code>—loaded as swapable adapters. A functional prototype of this engine can run entirely locally on a single consumer GPU (like an RTX 3080 10GB). When scaled to enterprise-grade silicon like RTX PRO 6000 Blackwell clusters, the system can host massive Executive models concurrently alongside dozens of unquantized Memory LoRAs. 
+              The architecture leverages a  Multi-LoRA Engine to host role-isolated memory models loaded as swapable adapters. A functional prototype of this engine can run entirely locally on a standard consumer GPU. When scaled to enterprise-grade datacenter silicon, the system can host massive Executive models concurrently alongside dozens of unquantized Memory LoRAs. 
             </p>
             <p>
-              <span class="ai-signal">Most importantly, this unified system guarantees auditability.</span> In validated GxP environments, when an agent must prove the provenance of a safety threshold, the hybrid router forces it down the RAG pathway to return the verifiable chunk, ensuring compliance without sacrificing the agent's ability to "think" deeply about the science.
+              <span class="ai-signal">Most importantly, this unified system guarantees auditability.</span> In regulated environments, when an agent must prove the provenance of a specific metric or threshold, the hybrid router forces it down the RAG pathway to return the verifiable chunk, ensuring compliance without sacrificing the agent's ability to "think" deeply about the underlying concepts.
             </p>
 
             <h2>Tags</h2>
